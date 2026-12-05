@@ -24,3 +24,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+#configBD
+*.sql.gz
+*.dump
+sauvegarde*.sql
