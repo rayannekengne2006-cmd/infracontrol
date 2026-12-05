@@ -18,29 +18,17 @@ La navigation utilise l'App Router de Next.js. Les pages sont organisées dans `
 ## Prérequis
 
 - Node.js 20 ou supérieur
-- pnpm 12 ou npm
+- npm
 
 ## Installation
 
 Depuis la racine du projet :
 
 ```bash
-pnpm install
-```
-
-Avec npm :
-
-```bash
 npm install
 ```
 
 ## Démarrer en développement
-
-```bash
-pnpm dev
-```
-
-Ou avec npm :
 
 ```bash
 npm run dev
@@ -52,9 +40,9 @@ Ouvrez ensuite [http://localhost:3000](http://localhost:3000) dans votre navigat
 
 | Commande | Description |
 | --- | --- |
-| `pnpm dev` | Lance le serveur Next.js en mode développement |
-| `pnpm build` | Génère le build de production |
-| `pnpm start` | Démarre l'application compilée en production |
+| `npm run dev` | Lance le serveur Next.js en mode développement |
+| `npm run build` | Génère le build de production |
+| `npm run start` | Démarre l'application compilée en production |
 
 ## Structure principale
 

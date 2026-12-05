@@ -28,7 +28,7 @@ Les données et types d'exemple sont centralisés dans `frontend/lib/data.ts`. L
 - Tailwind CSS 4
 - Recharts pour les graphiques
 - Lucide React pour les icônes
-- pnpm comme gestionnaire de paquets indiqué dans le projet
+- npm comme gestionnaire de paquets du frontend
 
 Aucun code Go, fichier de configuration de base de données, serveur API, agent ou protocole applicatif TCP n'est présent dans l'archive examinée.
 
@@ -286,18 +286,11 @@ Pour éviter de développer plusieurs services indépendamment sans contrat comm
 ### Prérequis
 
 - Node.js 20 ou supérieur
-- pnpm (version indiquée dans `frontend/package.json`) ou npm
+- npm
 
 ### Installation et démarrage
 
 Depuis le dossier `frontend/` :
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Avec npm :
 
 ```bash
 npm install
@@ -310,9 +303,9 @@ Ouvrir ensuite `http://localhost:3000` dans le navigateur.
 
 | Commande | Description |
 |---|---|
-| `pnpm dev` | Démarrage en développement |
-| `pnpm build` | Compilation de production |
-| `pnpm start` | Démarrage de la version compilée |
+| `npm run dev` | Démarrage en développement |
+| `npm run build` | Compilation de production |
+| `npm run start` | Démarrage de la version compilée |
 
 À ce stade, seul le frontend est exécutable à partir du dépôt fourni. Le backend, les agents et la base de données devront être ajoutés avant toute supervision réelle.
 
