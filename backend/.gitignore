@@ -1,0 +1,14 @@
+# Variables d'environnement
+.env
+
+# Fichiers exécutables
+*.exe
+*.out
+
+# Fichiers temporaires
+*.log
+*.tmp
+
+# Dossiers temporaires
+tmp/
+temp/
