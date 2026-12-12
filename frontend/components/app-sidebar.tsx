@@ -3,12 +3,9 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Activity, Menu, X, LifeBuoy } from 'lucide-react'
+import { Activity, LogIn, Menu, X, LifeBuoy } from 'lucide-react'
 import { navItems, systemNavItems, type NavItem } from '@/lib/navigation'
-import { alerts } from '@/lib/data'
 import { cn } from '@/lib/utils'
-
-const openAlertCount = alerts.filter((a) => !a.acknowledged).length
 
 export function AppSidebar() {
   const pathname = usePathname()
@@ -45,11 +42,6 @@ export function AppSidebar() {
             aria-hidden="true"
           />
           <span className="truncate">{item.label}</span>
-          {item.href === '/alertes' && openAlertCount > 0 && (
-            <span className="ml-auto rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-destructive">
-              {openAlertCount}
-            </span>
-          )}
         </Link>
       </li>
     )
@@ -123,16 +115,13 @@ export function AppSidebar() {
         </nav>
 
         <div className="border-t border-sidebar-border p-3">
-          <div className="flex items-center gap-3 rounded-md px-2 py-1.5">
-            <span className="flex size-8 items-center justify-center rounded-full bg-sidebar-accent font-mono text-xs font-medium text-sidebar-accent-foreground">
-              AM
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-sidebar-accent-foreground">Alexandre Martin</p>
-              <p className="truncate text-xs text-muted-foreground">Ingénieur réseau · Admin</p>
-            </div>
-            <span className="size-2 rounded-full bg-success" aria-label="Connecté" />
-          </div>
+          <Link
+            href="/connexion"
+            className="flex items-center gap-2 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          >
+            <LogIn className="size-4" aria-hidden="true" />
+            Se connecter
+          </Link>
         </div>
       </aside>
     </>

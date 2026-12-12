@@ -35,14 +35,6 @@ export function AppHeader() {
           </kbd>
         </label>
 
-        <div className="hidden items-center gap-2 rounded-md border bg-card px-2.5 py-1.5 sm:flex">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-success" />
-          </span>
-          <span className="font-mono text-xs text-muted-foreground">Collecte active</span>
-        </div>
-
         <ThemeToggle />
 
         <Link
@@ -51,7 +43,6 @@ export function AppHeader() {
           aria-label="Voir les alertes"
         >
           <Bell className="size-4" />
-          <span className="absolute right-2 top-2 size-1.5 rounded-full bg-destructive" aria-hidden="true" />
         </Link>
       </div>
     </header>

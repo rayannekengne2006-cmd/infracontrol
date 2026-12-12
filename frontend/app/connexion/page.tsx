@@ -41,7 +41,7 @@ export default function LoginPage() {
           </p>
           <LoginForm />
           <p className="mt-8 text-center text-xs leading-5 text-muted-foreground">
-            Authentification de démonstration — aucun service de connexion n’est configuré.
+            La connexion sera disponible lorsque le service d’authentification sera branché.
           </p>
         </div>
       </section>

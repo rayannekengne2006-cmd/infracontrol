@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, CheckCheck } from 'lucide-react'
-import { alerts as initialAlerts, type Severity } from '@/lib/data'
+import { Check } from 'lucide-react'
+import type { Alert, Severity } from '@/lib/data'
 import { SeverityBadge } from '@/components/status-badge'
-import { Button } from '@/components/ui/button'
+import { BackendEmptyState } from '@/components/backend-empty-state'
 import { cn } from '@/lib/utils'
 
 const filters: { value: 'toutes' | Severity; label: string }[] = [
@@ -22,18 +22,22 @@ const borderTone: Record<Severity, string> = {
   info: 'before:bg-muted-foreground/40',
 }
 
-export function AlertsList() {
-  const [items, setItems] = useState(initialAlerts)
+export function AlertsList({ alerts }: { alerts: Alert[] }) {
   const [filter, setFilter] = useState<'toutes' | Severity>('toutes')
   const [hideAck, setHideAck] = useState(false)
 
-  const visible = items.filter(
+  const visible = alerts.filter(
     (a) => (filter === 'toutes' || a.severity === filter) && (!hideAck || !a.acknowledged),
   )
-  const counts = (s: Severity) => items.filter((a) => a.severity === s && !a.acknowledged).length
+  const counts = (s: Severity) => alerts.filter((a) => a.severity === s && !a.acknowledged).length
 
-  const acknowledge = (id: string) =>
-    setItems((prev) => prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a)))
+  if (alerts.length === 0) {
+    return (
+      <div className="rounded-lg border bg-card">
+        <BackendEmptyState />
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -77,13 +81,6 @@ export function AlertsList() {
               />
               Masquer les acquittées
             </label>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setItems((prev) => prev.map((a) => ({ ...a, acknowledged: true })))}
-            >
-              <CheckCheck aria-hidden="true" /> Tout acquitter
-            </Button>
           </div>
         </div>
 
@@ -108,14 +105,10 @@ export function AlertsList() {
                 <p className="mt-1.5 font-mono text-xs text-primary">{a.source}</p>
               </div>
               <div className="shrink-0">
-                {a.acknowledged ? (
+                {a.acknowledged && (
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                     <Check className="size-3.5" aria-hidden="true" /> Acquittée
                   </span>
-                ) : (
-                  <Button size="sm" variant="secondary" onClick={() => acknowledge(a.id)}>
-                    Acquitter
-                  </Button>
                 )}
               </div>
             </li>

@@ -18,7 +18,7 @@ export default function AuditPage() {
           </Button>
         }
       />
-      <AuditLog />
+      <AuditLog entries={[]} />
     </div>
   )
 }

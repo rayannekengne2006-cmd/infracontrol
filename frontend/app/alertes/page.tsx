@@ -11,7 +11,7 @@ export default function AlertsPage() {
         title="Alertes"
         description="Incidents détectés par la supervision SNMP, Syslog et les sondes actives."
       />
-      <AlertsList />
+      <AlertsList alerts={[]} />
     </div>
   )
 }

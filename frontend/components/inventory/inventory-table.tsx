@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
-import { inventoryDevices, type DeviceStatus } from '@/lib/data'
+import type { Device, DeviceStatus } from '@/lib/data'
 import { DeviceStatusBadge, UsageBar } from '@/components/status-badge'
+import { BackendEmptyState } from '@/components/backend-empty-state'
 
 const statuses: { value: 'tous' | DeviceStatus; label: string }[] = [
   { value: 'tous', label: 'Tous les états' },
@@ -13,18 +14,18 @@ const statuses: { value: 'tous' | DeviceStatus; label: string }[] = [
   { value: 'maintenance', label: 'Maintenance' },
 ]
 
-export function InventoryTable() {
+export function InventoryTable({ devices }: { devices: Device[] }) {
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<'tous' | DeviceStatus>('tous')
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return inventoryDevices.filter(
+    return devices.filter(
       (d) =>
         (status === 'tous' || d.status === status) &&
         (!q || [d.hostname, d.ip, d.vendor, d.model, d.site].some((v) => v.toLowerCase().includes(q))),
     )
-  }, [query, status])
+  }, [devices, query, status])
 
   return (
     <div className="rounded-lg border bg-card">
@@ -42,9 +43,6 @@ export function InventoryTable() {
             className="h-9 w-full rounded-md border bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
-        <div className="flex h-9 items-center rounded-md border bg-background px-3 text-sm text-muted-foreground">
-          Type : Ordinateur
-        </div>
         <label>
           <span className="sr-only">Filtrer par état</span>
           <select
@@ -111,8 +109,14 @@ export function InventoryTable() {
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={10} className="px-4 py-12 text-center text-sm text-muted-foreground">
-                  Aucun ordinateur ne correspond aux filtres.
+                <td colSpan={10}>
+                  <BackendEmptyState
+                    message={
+                      devices.length === 0
+                        ? undefined
+                        : 'Aucun ordinateur ne correspond aux filtres.'
+                    }
+                  />
                 </td>
               </tr>
             )}
@@ -121,9 +125,9 @@ export function InventoryTable() {
       </div>
       <div className="flex items-center justify-between border-t px-4 py-2.5 text-xs text-muted-foreground">
         <span>
-          {filtered.length} sur {inventoryDevices.length} ordinateurs
+          {devices.length === 0 ? 'En attente des données du backend' : `${filtered.length} sur ${devices.length} ordinateurs`}
         </span>
-        <span className="font-mono">Dernière découverte : 14:30:12</span>
+        <span className="font-mono">Historique de collecte indisponible</span>
       </div>
     </div>
   )

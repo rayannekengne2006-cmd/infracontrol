@@ -1,19 +1,13 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
-  const [message, setMessage] = useState('')
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setMessage('La connexion nécessite un service d’authentification et n’est pas encore active.')
-  }
 
   return (
-    <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+    <form className="mt-8 space-y-5">
       <div className="space-y-2">
         <label htmlFor="email" className="text-sm font-medium">
           Adresse e-mail
@@ -58,16 +52,15 @@ export function LoginForm() {
         Se souvenir de moi
       </label>
       <button
-        type="submit"
-        className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        type="button"
+        disabled
+        className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground opacity-60"
       >
-        Se connecter
+        Connexion indisponible
       </button>
-      {message && (
-        <p role="status" className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-foreground">
-          {message}
-        </p>
-      )}
+      <p className="text-center text-xs text-muted-foreground">
+        Le service d’authentification n’est pas encore connecté.
+      </p>
     </form>
   )
 }

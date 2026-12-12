@@ -64,10 +64,10 @@ app/
 ├── globals.css                ← TOUS les tokens de couleur/rayon + base Tailwind
 ├── page.tsx                   ← / Tableau de bord
 ├── connexion/page.tsx         ← /connexion (formulaire de connexion)
-├── parametres/page.tsx        ← /parametres (réglages de démonstration)
+├── parametres/page.tsx        ← /parametres (vue en attente de l'API)
 ├── inventaire/page.tsx        ← /inventaire (ordinateurs filtrables, client)
-├── diagnostic/page.tsx        ← /diagnostic (console simulée, client)
-├── reseaux/page.tsx           ← /reseaux (tableau VLAN statique, server)
+├── diagnostic/page.tsx        ← /diagnostic (vue en attente du service)
+├── reseaux/page.tsx           ← /reseaux (tableau en attente de l'API, server)
 ├── alertes/page.tsx           ← /alertes (liste + acquittement, client)
 └── audit/page.tsx             ← /audit (journal filtrable, client)
 
@@ -75,7 +75,7 @@ components/
 ├── app-shell.tsx              ← affiche la navigation sauf sur /connexion
 ├── app-sidebar.tsx            ← navigation latérale + drawer mobile + carte utilisateur
 ├── app-header.tsx             ← fil d'Ariane + recherche + indicateur + toggle thème + cloche
-├── login-form.tsx             ← formulaire de connexion de démonstration
+├── login-form.tsx             ← formulaire désactivé tant que l'authentification n'est pas branchée
 ├── theme-script.tsx           ← anti-flash : applique .dark avant le 1er paint
 ├── theme-toggle.tsx           ← bouton clair/sombre
 ├── page-header.tsx            ← <PageHeader> (titre + description + actions) et <Panel>
@@ -84,14 +84,14 @@ components/
 ├── dashboard/stat-card.tsx    ← <StatCard> (les 4 cartes KPI)
 ├── dashboard/traffic-chart.tsx← <TrafficChart> (Recharts, aire)
 ├── inventory/inventory-table.tsx ← tableau + filtres inventaire
-├── settings/settings-form.tsx ← réglages modifiables non persistés
-├── diagnostic/diagnostic-console.tsx ← console interactive simulée
-├── alerts/alerts-list.tsx     ← compteurs + filtres + acquittement
+├── settings/settings-overview.tsx ← vue d'attente des paramètres backend
+├── diagnostic/diagnostic-console.tsx ← état d'attente du service de diagnostic
+├── alerts/alerts-list.tsx     ← filtres des alertes backend
 └── audit/audit-log.tsx        ← tableau journal + recherche/filtres
 
 lib/
 ├── navigation.ts              ← SOURCE DE VÉRITÉ des onglets (navItems)
-├── data.ts                    ← toutes les données de démo + leurs types
+├── data.ts                    ← types d'interface, sans données métier
 └── utils.ts                   ← cn()
 ```
 
@@ -165,7 +165,7 @@ Par défaut, tout fichier de l'App Router est un **Server Component** : il ne pe
 
 ## 5. Les données : `lib/data.ts`
 
-Tout est typé et exporté depuis un seul module. **Modifier l'affichage commence souvent ici.**
+Le module conserve les types d'interface mais ne contient plus de données métier statiques.
 
 Types exportés :
 
@@ -177,22 +177,12 @@ AuditAction  = 'config' | 'connexion' | 'creation' | 'suppression' | 'systeme'
 Device, Alert, Vlan, AuditEntry
 ```
 
-Exports de données :
-
-| Export | Contenu | Consommé par |
-| --- | --- | --- |
-| `devices` (12) | équipements réseau : `id, hostname, type, vendor, model, ip, site, firmware, status, cpu, memory, uptime` | `app/page.tsx` |
-| `inventoryDevices` (5) | ordinateurs avec les mêmes champs que `Device` | `inventory-table.tsx` |
-| `alerts` (8) | alertes : `id, title, source, severity, time, description, acknowledged` | `app/page.tsx`, `app-sidebar.tsx`, `alerts-list.tsx` |
-| `vlans` (8) | `id, name, subnet, gateway, site, used, total, dhcp` | `app/reseaux/page.tsx` |
-| `auditEntries` (10) | `id, timestamp, user, action, target, detail, ip, result` | `audit-log.tsx` |
-| `trafficData` (24 pts) | généré : `{ hour, inbound, outbound }` | `traffic-chart.tsx` |
-| `sites` (4) | `name, devices, latency, availability, status` | `app/page.tsx` |
+Les réponses de l'API devront être converties vers ces types lorsque son contrat sera disponible. Pour l'instant, les pages reçoivent des listes vides et affichent un état d'attente.
 
 Deux choses à comprendre :
 
 1. **Les libellés d'état ne vivent pas dans `data.ts`.** `'en-ligne'` est une clé technique ; « En ligne » + la couleur sont dans `components/status-badge.tsx`. Si tu renommes un état dans les données, tu dois mettre à jour les `Record<...>` de `status-badge.tsx` **et** les `<option>` de `inventory-table.tsx` (TypeScript t'alertera sur les `Record`, pas sur les `<option>`).
-2. **`trafficData` est calculé** avec `Math.sin` + modulo : le graphique a une forme stable et réaliste mais aucune dépendance à une API.
+2. Les données du graphique, les sites et les indicateurs devront aussi venir de l'API ; aucun chiffre de démonstration n'est affiché.
 
 ---
 
@@ -222,7 +212,7 @@ Le composant fait quatre choses :
 
 1. **Drawer mobile** : bouton hamburger `fixed left-3 top-3 … md:hidden`, overlay `fixed inset-0 bg-black/60 backdrop-blur-sm`, fermeture auto quand `pathname` change (`useEffect(() => setOpen(false), [pathname])`).
 2. **`<aside>`** : `fixed … w-64 … md:sticky md:top-0 md:h-dvh` + `translate-x-0` / `-translate-x-full` selon `open`. La largeur du menu est **`w-64` (16rem = 256px)**.
-3. **En-tête de marque** : logo `Activity` dans un carré `bg-sidebar-primary`, nom « Infracontrol », sous-titre `v4.2.1 · prod` (texte en dur). `AppShell` masque la navigation sur `/connexion`.
+3. **En-tête de marque** : logo `Activity` dans un carré `bg-sidebar-primary` et nom « Infracontrol ». `AppShell` masque la navigation sur `/connexion`.
 4. **Deux listes** : « Modules » (`navItems` mappés) et « Système » (`systemNavItems`, dont Paramètres, puis Support qui reste un simple `<span>` inactif).
 
 Le rendu de chaque item, tel quel :
@@ -240,11 +230,6 @@ Le rendu de chaque item, tel quel :
         {active && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-sidebar-primary" />}
         <Icon className={cn('size-4 shrink-0', active ? 'text-sidebar-primary' : 'text-muted-foreground')} />
         <span className="truncate">{item.label}</span>
-        {item.href === '/alertes' && openAlertCount > 0 && (
-          <span className="ml-auto rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-destructive">
-            {openAlertCount}
-          </span>
-        )}
       </Link>
     </li>
   )
@@ -254,13 +239,8 @@ Le rendu de chaque item, tel quel :
 Points à retenir pour la personnalisation :
 
 - **L'indicateur d'onglet actif** est la petite barre verticale `absolute inset-y-1.5 left-0 w-0.5 bg-sidebar-primary` : change sa largeur (`w-0.5` → `w-1`), sa couleur (`bg-sidebar-primary` → `bg-primary`), ou remplace-la par un fond.
-- **Le badge d'alertes** est conditionné par `item.href === '/alertes'` **et** une variable calculée **une seule fois, au chargement du module** :
-  ```ts
-  const openAlertCount = alerts.filter((a) => !a.acknowledged).length
-  ```
-  C'est une constante statique issue de `lib/data.ts` : acquitter une alerte dans `/alertes` **ne décrémente pas** ce badge tant que la page n'est pas rechargée. Pour un vrai compteur vivant, il faut un contexte React ou un store partagé (voir §15).
 - Le libellé est `truncate` : un nom très long sera tronqué avec « … » plutôt que casser la sidebar.
-- Le pied de sidebar (avatar « AM », « Alexandre Martin », « Ingénieur réseau · Admin », point vert `bg-success`) est **entièrement statique**, en dur dans ce fichier.
+- Le pied de sidebar n'affiche pas d'identité inventée ; il fournit uniquement le lien vers la page de connexion.
 
 ### 6.3 Le fil d'Ariane : `components/app-header.tsx`
 
@@ -277,9 +257,8 @@ Donc : **le fil d'Ariane est dérivé de `label` dans `navItems`**. Renommer l'o
 Le reste du header :
 - champ de **recherche décoratif** (input non contrôlé, aucun handler, rien ne filtre) ;
 - badge clavier `Ctrl K` **décoratif** ;
-- pastille « Collecte active » avec `animate-ping` ;
 - `<ThemeToggle />` ;
-- cloche cliquable vers `/alertes` avec un point `bg-destructive` **toujours affiché** (pas de vraie logique de compteur).
+- cloche cliquable vers `/alertes`, sans indicateur d'alerte fictif.
 
 `h-14 … pl-14 pr-4 md:px-8` : le `pl-14` réserve la place du hamburger mobile à gauche. `sticky top-0 z-30`.
 
@@ -336,22 +315,9 @@ Change `label`. Fais attention : `app-sidebar.tsx` et `app-header.tsx` lisent to
 
 L'ordre d'affichage = **l'ordre du tableau `navItems`**. Déplace les objets. Rien d'autre.
 
-### Ajouter un badge sur un autre onglet
+### Ajouter un badge sur un onglet
 
-Généralise la condition dans `app-sidebar.tsx`. Exemple : afficher le nombre d'équipements pour `/inventaire` :
-
-```tsx
-{/* en haut du fichier */}
-import { devices } from '@/lib/data'
-const offlineCount = devices.filter((d) => d.status === 'hors-ligne').length
-
-{/* dans le .map, à la place (ou à côté) du bloc alertes */}
-{item.href === '/inventaire' && offlineCount > 0 && (
-  <span className="ml-auto rounded bg-warning/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-warning">
-    {offlineCount}
-  </span>
-)}
-```
+Le frontend ne dispose pas encore de compteurs provenant du backend. Ajoute un badge seulement après réception d'une donnée réelle, passée à la navigation via un état partagé ou des props.
 
 ### Ajouter un « sous-onglet » (accordéon)
 
@@ -383,7 +349,7 @@ Les liens de cette section sont déclarés dans `systemNavItems` de `lib/navigat
 
 ### Changer la carte utilisateur du bas
 
-Dans `app-sidebar.tsx`, dernier bloc `<div className="border-t …">` : initiales `AM`, nom, rôle, point `bg-success`. C'est du texte statique — remplace-le par tes valeurs, ou par un objet `currentUser` dans `lib/data.ts` si tu veux le réutiliser ailleurs.
+Dans `app-sidebar.tsx`, dernier bloc `<div className="border-t …">` : initiales `AM`, nom, rôle, point `bg-success` et lien « Se déconnecter » vers `/connexion`. Le profil est statique et la déconnexion ne fait qu'afficher la page de connexion ; aucune session backend n'est gérée.
 
 ---
 
@@ -627,7 +593,7 @@ Fichier : `components/inventory/inventory-table.tsx`. Trois endroits, **et un qu
 ### 11.2 Ajouter un filtre par site (inventaire)
 
 ```tsx
-const sitesUniques = ['Tous', ...new Set(inventoryDevices.map((d) => d.site))]
+const sitesUniques = ['Tous', ...new Set(devices.map((d) => d.site))]
 const [site, setSite] = useState('Tous')
 
 // dans useMemo, ajoute :
@@ -640,21 +606,15 @@ Le `useMemo` **doit** recevoir la nouvelle dépendance, sinon le filtre ne se ra
 
 ### 11.3 Ajouter une colonne/des champs dans les données
 
-Ajoute le champ au type (`Device`), puis à chaque objet de `inventoryDevices` (et à `devices` si le tableau de bord l'utilise). TypeScript signalera chaque objet manquant — c'est volontaire (`strict: true`).
+Ajoute le champ au type (`Device`) et au convertisseur de réponse API. Les données métier ne sont plus maintenues dans `lib/data.ts`.
 
 ### 11.4 Changer le graphique de trafic
 
-`components/dashboard/traffic-chart.tsx` :
-
-- **Ajouter une série** : nouvelle `<Area>` + nouveau `<linearGradient id="fillX">` (l'`id` doit être unique) + entrée de légende + couleur `--chart-3`.
-- **Changer le type** : `<AreaChart>` → `<LineChart>` / `<BarChart>` (adapter les enfants).
-- **Changer la période** : `trafficData` est dans `lib/data.ts` (`Array.from({ length: 24 }…)`). Passe à 168 pour 7 jours, mais ajuste `interval={3}` sur `<XAxis>` (afficher 1 tick sur N) sinon les libellés se chevauchent.
-- Le style du tooltip est en **inline style** avec `var(--popover)`, `var(--border)` : il suit le thème, ne le remplace pas par une couleur hexadécimale.
-- `margin={{ left: -16 }}` sert à coller l'axe Y au bord ; `h-64` fixe la hauteur.
+`components/dashboard/traffic-chart.tsx` affiche l'état d'attente jusqu'à ce que le backend fournisse des données. Rebranche le graphique uniquement à partir d'une réponse API réelle.
 
 ### 11.5 Ajouter une carte KPI au tableau de bord
 
-Dans `app/page.tsx`, le conteneur est `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4`. Si tu ajoutes une 5ᵉ carte, change la grille (`xl:grid-cols-5`, ou `2xl:grid-cols-5` pour garder 4 sur écran moyen). Calcule la valeur dans le corps du composant comme les autres (`online`, `avgCpu`, …).
+Dans `app/page.tsx`, le conteneur est `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4`. Si tu ajoutes une 5ᵉ carte, change la grille (`xl:grid-cols-5`, ou `2xl:grid-cols-5`). Les valeurs doivent venir du backend.
 
 ### 11.6 Ajouter une page simple sans interactivité
 
@@ -662,20 +622,12 @@ Voir §7.1 : page serveur + `PageHeader` + `Panel`. C'est le modèle le plus rap
 
 ### 11.7 « Acquitter » une alerte : où intervenir
 
-`components/alerts/alerts-list.tsx` : `const [items, setItems] = useState(initialAlerts)`. L'acquittement est purement local (**réinitialisé au rechargement**). La fonction `acknowledge` remplace l'objet, et « Tout acquitter » mappe sur toute la liste. Si tu veux persister : `localStorage` dans un `useEffect`, ou un appel API.
+`components/alerts/alerts-list.tsx` reçoit des alertes par props et n'effectue pas d'acquittement local. Branche l'action sur une route backend avant de proposer un bouton d'acquittement.
 
 ### 11.8 Ajouter un bouton qui fait quelque chose
 
-`app/inventaire/page.tsx` contient déjà `<Button variant="outline">Exporter CSV</Button>` et `<Button>Ajouter</Button>` **sans handler**. Trois options :
+Les actions Ajouter et Exporter ont été retirées de l'inventaire en attendant leurs routes backend. Implémente ces opérations côté serveur et affiche explicitement les erreurs avant de réintroduire les actions.
 
-- **Naviguer** vers une autre page : ce `<Button>` est basé sur base-ui et accepte la prop `render`. On peut donc le transformer en lien sans perdre le style :
-  ```tsx
-  <Button size="sm" nativeButton={false} render={<Link href="/inventaire/nouveau" />}>
-    <Plus aria-hidden="true" /> Ajouter
-  </Button>
-  ```
-- **Déclencher une action cliente** (export CSV, modale) : extrais une barre d'actions dans un fichier `'use client'` (`components/inventory/inventory-actions.tsx`) et rends-la dans la page serveur. Un `onClick` ne peut pas vivre dans une page serveur.
-- **Laisser tel quel** : un `<button>` sans handler est inerte, ce qui est le comportement actuel.
 
 ---
 
@@ -732,30 +684,17 @@ Règle : toute icône qui remplace un texte doit avoir un `aria-label` sur le bo
 
 ---
 
-## 15. Pièges et bugs connus à corriger en priorité
+## 15. État de connexion au backend
 
-Trois points réellement présents dans le code, à connaître avant de personnaliser :
+Les données de démonstration et les sorties simulées ont été retirées. Les vues indiquent explicitement qu'elles attendent les données ou services backend. Le dépôt ne contient pas encore d'API frontend configurée : ne présente pas les états vides comme des résultats réels de supervision.
 
-1. **Faute de frappe dans la variante `outline` du bouton** — `components/ui/button.tsx`, chaîne de `variant.outline`, commence par `bordgiter-border ...`. Ce n'est pas une classe Tailwind valide : elle est ignorée, et comme la base impose `border-transparent`, les boutons `variant="outline"` s'affichent **sans bordure**. Correction : `border-border`. Cela concerne « Exporter CSV », « Exporter », le bouton corbeille du diagnostic, « Tout acquitter ».
-2. **Badge d'alertes figé** — `openAlertCount` dans `app-sidebar.tsx` est calculé à l'import du module. Acquitter dans `/alertes` ne met pas la sidebar à jour. Solution durable : contexte React (`AlertsProvider`) ou store externe (`zustand`, ou `useSyncExternalStore`), et consommer le compteur dans la sidebar. Solution minimale : recalculer à chaque navigation ne suffit pas non plus (la sidebar ne se remonte pas) — il faut un état partagé.
-3. **Point de notification permanent** — la cloche du header (`app-header.tsx`) affiche toujours `bg-destructive`, sans lien avec le nombre réel d'alertes non acquittées. À conditionner comme le badge.
-
-Autres subtilités volontaires à ne pas « corriger » par erreur :
-
-- `avgCpu` dans `app/page.tsx` divise par le nombre d'équipements non hors-ligne. Si **tous** sont hors-ligne, la division est `0/0` → `NaN` → affiché `NaN%`. Un garde-fou `|| 0` est une amélioration légitime.
-- `diagnostic-console.tsx` construit des sorties **aléatoires** (`Math.random`) : c'est une simulation, pas un vrai ping. Le commentaire de code ne le dit pas, mais le README le précise.
-- Le champ de recherche du header ne fait rien : c'est décoratif.
-- « Support » n'est pas encore un lien. La page « Paramètres » reste une démonstration non persistée.
+Le formulaire de connexion et les réglages ne sont pas actifs avant l'intégration de leurs services backend. « Support » reste un élément de navigation inactif.
 
 ---
 
-## 16. Brancher de vraies données (API) plus tard
+## 16. Brancher les données backend
 
-L'architecture est déjà prête pour ça. Le seul point de couplage est que les composants **importent** `lib/data.ts` directement.
-
-Deux stratégies :
-
-**A. Remplacer la source** : garde les mêmes types, mais exporte des fonctions `async` (`getDevices()`, `getAlerts()`…). Les pages serveur (`app/page.tsx`, `app/reseaux/page.tsx`) peuvent alors faire `const devices = await getDevices()`. Les composants clients (`InventoryTable`, `AlertsList`, `AuditLog`) doivent recevoir les données en **props** au lieu de les importer, car un composant client ne peut pas `await`.
+Les composants de liste reçoivent leurs données par props, mais les pages fournissent actuellement des listes vides. Le dépôt ne contient pas les routes backend ; avant d'ajouter les requêtes, confirmer l'URL de base, les formats JSON, les erreurs et la méthode d'authentification.
 
 ```tsx
 // app/inventaire/page.tsx (serveur)
@@ -765,9 +704,7 @@ export default async function InventoryPage() {
 }
 ```
 
-**B. Introduire une couche `hooks/`** (`useDevices()`) avec `fetch` + état de chargement, et garder les composants clients autonomes.
-
-Dans les deux cas : ajoute des états `loading` / `error` (ou `loading.tsx` / `error.tsx` dans `app/`) et ne mets **jamais** de clé d'API dans un composant `'use client'` — elle finirait dans le bundle navigateur.
+Chaque requête devra gérer les états de chargement, d'erreur et d'absence de données. Ne place jamais de secret d'API dans un composant `'use client'` : il serait exposé au navigateur.
 
 ---
 

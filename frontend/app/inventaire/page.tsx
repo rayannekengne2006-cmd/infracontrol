@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
-import { Download, Plus } from 'lucide-react'
 import { PageHeader } from '@/components/page-header'
 import { InventoryTable } from '@/components/inventory/inventory-table'
-import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = { title: 'Inventaire des ordinateurs — Infracontrol' }
 
@@ -12,18 +10,8 @@ export default function InventoryPage() {
       <PageHeader
         title="Inventaire des ordinateurs"
         description="Ordinateurs gérés, leur système d’exploitation, leurs ressources et leur état."
-        actions={
-          <>
-            <Button variant="outline" size="sm">
-              <Download aria-hidden="true" /> Exporter CSV
-            </Button>
-            <Button size="sm">
-              <Plus aria-hidden="true" /> Ajouter
-            </Button>
-          </>
-        }
       />
-      <InventoryTable />
+      <InventoryTable devices={[]} />
     </div>
   )
 }

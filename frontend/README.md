@@ -4,18 +4,18 @@ Interface frontend d'administration réseau construite avec **Next.js**, **React
 
 ## Fonctionnement du frontend
 
-L'application propose une console sombre de supervision réseau avec une navigation latérale persistante :
+L'application propose une console de supervision réseau avec une navigation latérale persistante. Les données métier de démonstration ont été retirées ; les pages affichent un état d'attente jusqu'à la connexion de l'API :
 
-- **Tableau de bord** : indicateurs de disponibilité, alertes ouvertes, CPU moyen, latence WAN, trafic réseau et état des sites.
-- **Connexion** : page de connexion de démonstration à `/connexion` (non reliée à un service d'authentification).
-- **Paramètres** : préférences de supervision, seuils d'alerte et sélection des sites (démonstration non persistée).
-- **Inventaire des ordinateurs** : liste filtrable des ordinateurs et de leur état avec métriques CPU/mémoire.
-- **Outils de diagnostic** : console interactive simulant Ping, Traceroute, résolution DNS et scan de ports depuis différentes sondes.
+- **Tableau de bord** : emplacements pour la disponibilité, les alertes, le CPU, le trafic réseau et l'état des sites.
+- **Connexion** : page préparée, en attente du service d'authentification.
+- **Paramètres** : sections de supervision, notifications et sites, en attente de l'API.
+- **Inventaire des ordinateurs** : tableau et filtres prêts à recevoir les ordinateurs du backend.
+- **Outils de diagnostic** : page en attente du service de diagnostic.
 - **Gestion des réseaux** : VLAN, sous-réseaux, passerelles, DHCP et utilisation des adresses IP.
-- **Alertes** : filtres par criticité, acquittement individuel ou global et suivi des incidents.
-- **Journal d'Audit** : recherche et filtrage des actions de configuration, connexions, créations, suppressions et événements système.
+- **Alertes** : affichage en attente des données du backend.
+- **Journal d'Audit** : affichage en attente des données du backend.
 
-La navigation utilise l'App Router de Next.js. Les pages sont organisées dans `app/`, tandis que les composants réutilisables se trouvent dans `components/`. Les données actuellement affichées sont des données de démonstration centralisées dans `lib/data.ts` ; elles pourront être remplacées par des appels API ou une base de données.
+La navigation utilise l'App Router de Next.js. Les pages sont organisées dans `app/`, tandis que les composants réutilisables se trouvent dans `components/`. `lib/data.ts` ne contient que les types d'interface ; aucun appel API n'est configuré dans ce dépôt. Le contrat du backend et sa méthode d'authentification restent nécessaires avant de brancher les données.
 
 ## Prérequis
 
@@ -61,14 +61,14 @@ app/
 components/
 ├── app-header.tsx           # En-tête global
 ├── app-sidebar.tsx          # Navigation latérale responsive
-├── settings/                # Formulaire des paramètres
-├── dashboard/               # Cartes et graphique du tableau de bord
+├── settings/                # Vue d'attente des paramètres backend
+├── dashboard/               # Cartes et états du tableau de bord
 ├── inventory/               # Tableau des équipements
 ├── diagnostic/              # Console de diagnostic
 ├── alerts/                  # Liste et actions sur les alertes
 └── audit/                   # Tableau du journal d'audit
 lib/
-├── data.ts                  # Données de démonstration et types
+├── data.ts                  # Types d'interface (sans données métier)
 ├── navigation.ts            # Configuration des modules
 └── utils.ts                 # Utilitaires partagés
 ```
