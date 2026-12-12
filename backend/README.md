@@ -212,6 +212,7 @@ DB_USER=postgres
 DB_PASSWORD=VOTRE_MOT_DE_PASSE
 DB_NAME=infracontrol
 DB_SSLMODE=disable
+JWT_SECRET=votre-cle-secrete-d-au-moins-32-caracteres
 ```
 
 Remplacer `VOTRE_MOT_DE_PASSE` par le mot de passe configuré lors de l'installation de PostgreSQL.
@@ -241,6 +242,11 @@ Depuis le dossier `backend` :
 ```bash
 go run ./cmd/api
 ```
+
+Le listener agent TCP/TLS est désactivé tant que `AGENT_TCP_ADDR`,
+`AGENT_TLS_CERT_FILE` et `AGENT_TLS_KEY_FILE` ne sont pas tous configurés.
+Les variables `AGENT_TLS_CERT_FILE` et `AGENT_TLS_KEY_FILE` doivent pointer
+vers un certificat serveur et sa clé privée.
 
 Si tout fonctionne correctement, le terminal doit afficher un résultat similaire à :
 
@@ -286,6 +292,97 @@ Cette route permet de vérifier que le serveur Gin répond correctement.
 
 Une réponse HTTP `200 OK` confirme que la route fonctionne.
 
+### Authentification
+
+```http
+POST /api/v1/auth/login
+```
+
+Les routes protégées attendent l’en-tête :
+
+```http
+Authorization: Bearer <token>
+```
+
+Si tu as oublié le nom d'utilisateur ou le mot de passe, lance depuis le dossier
+`backend` l'outil local de réinitialisation :
+
+```powershell
+go run ./cmd/reset-admin
+```
+
+Il liste les noms d'utilisateur existants, demande lequel réinitialiser et saisit
+le nouveau mot de passe sans l'afficher. Il ne réactive pas un compte désactivé.
+
+### Machines
+
+```http
+GET    /api/v1/machines
+POST   /api/v1/machines
+GET    /api/v1/machines/:id
+PUT    /api/v1/machines/:id
+DELETE /api/v1/machines/:id
+```
+
+### Dernières mesures de batterie
+
+```http
+GET /api/v1/metrics/battery
+Authorization: Bearer <jwt-administrateur>
+```
+
+Retourne la dernière mesure de batterie connue pour chaque machine ayant un
+agent approuvé. Le tableau de bord frontend propose une connexion administrateur
+et actualise ces mesures chaque minute. En développement, il utilise
+`http://localhost:8080` comme API ; la variable `NEXT_PUBLIC_API_URL` permet de
+configurer une autre adresse.
+
+### Agent Windows (batterie uniquement, sans configuration sur le PC client)
+
+Appliquer d'abord la migration d'identifiants depuis la racine du dépôt :
+
+```bash
+psql -U postgres -d infracontrol -f Database/migrations/002_agent_credentials_up.sql
+```
+
+Configurer le listener TCP/TLS du backend dans `backend/.env` :
+
+```env
+AGENT_TCP_ADDR=:9090
+AGENT_TLS_CERT_FILE=C:\certs\infracontrol-server.crt
+AGENT_TLS_KEY_FILE=C:\certs\infracontrol-server.key
+```
+
+Avant de distribuer l'agent, compiler une fois l'exécutable en intégrant l'adresse
+du serveur. Exemple depuis le dossier `backend` :
+
+```powershell
+go build -ldflags "-X main.serverAddress=infracontrol.example.com:9090" -o infracontrol-agent.exe ./cmd/agent
+```
+
+Si le serveur utilise une autorité de certification privée, placer son certificat
+CA dans `cmd/agent/server-ca.pem` avant la compilation. Avec un certificat public
+reconnu par le système, aucun certificat CA supplémentaire n'est requis.
+
+Sur le réseau client, il suffit ensuite de lancer `infracontrol-agent.exe` :
+l'agent crée une identité et un token localement au premier démarrage, s'enrôle
+automatiquement et réutilise cette identité aux démarrages suivants. Il crée
+l'entrée machine à partir du nom d'hôte Windows, puis transmet uniquement le
+pourcentage de batterie toutes les 60 secondes. Les mesures sont enregistrées
+dans `metrics` avec le type `battery` et l'unité `%`. L'identité est conservée
+dans `%LOCALAPPDATA%\Infracontrol\agent.json` ; ne supprime pas ce fichier, sinon
+l'agent sera enrôlé comme une nouvelle machine.
+
+**Sécurité réseau :** l'enrôlement automatique approuve tout agent pouvant joindre
+le port TCP. Le pare-feu ou le VPN doit donc restreindre ce port au réseau des
+PC clients ; ne l'expose pas à Internet. Chaque agent génère son propre token,
+qui est stocké haché par le serveur et localement dans le profil utilisateur.
+Un administrateur peut révoquer un agent via `PUT /api/v1/agents/:id/revoke`.
+
+Sur une machine sans batterie, aucune mesure n'est envoyée. L'agent s'exécute au
+premier plan et doit rester lancé ; son installation comme service Windows reste
+à faire.
+
 ---
 
 ## 10. État actuel du développement
@@ -300,19 +397,19 @@ Une réponse HTTP `200 OK` confirme que la route fonctionne.
 - [x] Gestion du pool de connexions avec pgxpool.
 - [x] Vérification de la connexion avec Ping.
 - [x] Création de la route Health Check.
+- [x] Authentification de l'administrateur.
+- [x] Hachage des mots de passe.
+- [x] Génération et vérification des tokens JWT.
+- [x] Middleware de protection des routes.
+- [x] Gestion des machines (CRUD).
+- [x] Enrôlement automatique et révocation des agents.
+- [x] Listener TCP/TLS et collecte du niveau de batterie Windows.
 
 ### Fonctionnalités à développer
 
-- [ ] Authentification de l'administrateur.
-- [ ] Hachage des mots de passe.
-- [ ] Génération et vérification des tokens JWT.
-- [ ] Middleware de protection des routes.
-- [ ] Gestion des machines (CRUD).
-- [ ] Gestion des agents.
-- [ ] Communication entre les agents et le serveur.
 - [ ] Supervision des machines.
 - [ ] Vérification de disponibilité par Ping.
-- [ ] Collecte des métriques CPU, RAM et batterie.
+- [ ] Collecte des métriques CPU, RAM et autres métriques.
 - [ ] Gestion des alertes.
 - [ ] Gestion des événements.
 - [ ] Journalisation et audit.

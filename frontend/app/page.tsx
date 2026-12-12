@@ -3,6 +3,7 @@ import { ArrowUpRight, Cpu, Gauge, Server, ShieldAlert } from 'lucide-react'
 import { PageHeader, Panel } from '@/components/page-header'
 import { StatCard } from '@/components/dashboard/stat-card'
 import { TrafficChart } from '@/components/dashboard/traffic-chart'
+import { BatteryOverview } from '@/components/dashboard/battery-overview'
 import { DeviceStatusBadge, SeverityBadge, UsageBar } from '@/components/status-badge'
 import { alerts, devices, sites } from '@/lib/data'
 
@@ -74,6 +75,10 @@ export default function DashboardPage() {
             ))}
           </ul>
         </Panel>
+      </div>
+
+      <div className="mt-4">
+        <BatteryOverview />
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">

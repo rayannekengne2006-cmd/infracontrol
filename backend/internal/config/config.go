@@ -18,6 +18,11 @@ type Config struct {
 	DBPassword string
 	DBName     string
 	DBSSLMode  string
+
+	JWTSecret    string
+	AgentTCPAddr string
+	AgentTLSCert string
+	AgentTLSKey  string
 }
 
 func LoadConfig() *Config {
@@ -34,12 +39,16 @@ func LoadConfig() *Config {
 		ServerPort: getEnv("SERVER_PORT", "8080"),
 		GinMode:    getEnv("GIN_MODE", "debug"),
 
-		DBHost:     getEnv("DB_HOST", "localhost"),
-		DBPort:     getEnv("DB_PORT", "5432"),
-		DBUser:     getEnv("DB_USER", "postgres"),
-		DBPassword: getEnv("DB_PASSWORD", ""),
-		DBName:     getEnv("DB_NAME", "infracontrol"),
-		DBSSLMode:  getEnv("DB_SSLMODE", "disable"),
+		DBHost:       getEnv("DB_HOST", "localhost"),
+		DBPort:       getEnv("DB_PORT", "5432"),
+		DBUser:       getEnv("DB_USER", "postgres"),
+		DBPassword:   getEnv("DB_PASSWORD", ""),
+		DBName:       getEnv("DB_NAME", "infracontrol"),
+		DBSSLMode:    getEnv("DB_SSLMODE", "disable"),
+		JWTSecret:    getEnv("JWT_SECRET", ""),
+		AgentTCPAddr: getEnv("AGENT_TCP_ADDR", ""),
+		AgentTLSCert: getEnv("AGENT_TLS_CERT_FILE", ""),
+		AgentTLSKey:  getEnv("AGENT_TLS_KEY_FILE", ""),
 	}
 
 	return config

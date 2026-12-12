@@ -106,17 +106,18 @@ L'architecture proposée conserve le frontend actuel et ajoute un backend Go, un
 - Enregistre les équipements, mesures, alertes et opérations dans la base.
 - Sert de point de passage obligatoire pour toute commande d'administration.
 
-**Service de communication TCP — à développer**
-- Assure les échanges entre le backend central et les agents Go.
-- Utilise TCP, conformément à la contrainte de protocole du projet.
-- Il est recommandé de protéger ce canal avec TLS, d'authentifier chaque agent et de définir un format de messages versionné (JSON encadré par une longueur, ou protocole binaire documenté).
-- Le canal doit gérer les délais d'attente, reconnexions, erreurs et doublons de messages.
+**Service de communication TCP — première version disponible**
+- Assure les échanges TCP/TLS entre le backend central et les agents Go.
+- Utilise des messages JSON versionnés et encadrés par leur longueur.
+- Accepte l'enrôlement automatique et les mesures batterie des agents Windows.
+- Les heartbeats, la gestion avancée des erreurs et les autres types de messages restent à développer.
 
-**Agent Go — à développer**
+**Agent Go — première version disponible**
 - S'installe sur chaque PC que l'on souhaite superviser.
-- Collecte les informations locales autorisées : nom d'hôte, système, CPU, mémoire, uptime et batterie si disponible.
-- Transmet périodiquement les mesures et l'état au backend via TCP.
-- Reçoit uniquement des tâches explicitement autorisées et renvoie leur résultat.
+- La première version cible Windows et transmet uniquement le pourcentage de batterie quand une batterie est disponible.
+- S'enrôle automatiquement au premier lancement, sans configuration sur le PC client ; chaque agent génère et conserve sa propre identité.
+- Transmet cette mesure périodiquement au backend via TCP/TLS avec un token individuel et un protocole JSON versionné à longueur préfixée.
+- Les collecteurs CPU/RAM/uptime et la réception de tâches restent à développer.
 - Fonctionne avec un compte système aux privilèges minimaux ; il ne doit pas offrir un shell distant général ni exécuter des commandes arbitraires.
 
 **Base de données — à intégrer**
@@ -271,7 +272,7 @@ Pour éviter de développer plusieurs services indépendamment sans contrat comm
 1. **Stabiliser les contrats :** définir les modèles `Device`, `Metric`, `Alert`, les formats JSON de l'API et les messages TCP.
 2. **Créer le backend Go minimal :** configuration, serveur HTTP, health check, connexion PostgreSQL et migrations.
 3. **Connecter le frontend :** créer `frontend/lib/api.ts`, remplacer progressivement les données statiques de `lib/data.ts` par des appels API et gérer les états de chargement/erreur.
-4. **Développer l'agent Go :** identité, enrôlement sécurisé, connexion TCP/TLS et heartbeat avant d'ajouter les collecteurs CPU/RAM/uptime/batterie.
+4. **Étendre l'agent Go :** ajouter le heartbeat et les collecteurs CPU/RAM/uptime après la première collecte de batterie Windows.
 5. **Mettre en place l'inventaire et la disponibilité :** enregistrement des PC, heartbeat et tests de joignabilité.
 6. **Ajouter les métriques et alertes :** stockage, seuils configurables et acquittement persistant.
 7. **Brancher les diagnostics :** commencer par Ping et vérification de ports TCP, puis ajouter DNS et traceroute.
