@@ -5,6 +5,7 @@ import {
   Network,
   BellRing,
   ScrollText,
+  Settings,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -24,9 +25,9 @@ export const navItems: NavItem[] = [
   },
   {
     href: '/inventaire',
-    label: 'Inventaire des équipements',
+    label: 'Inventaire des ordinateurs',
     icon: Server,
-    description: 'Routeurs, commutateurs, pare-feu et points d’accès gérés',
+    description: 'Ordinateurs gérés et état de leur parc',
   },
   {
     href: '/diagnostic',
@@ -54,8 +55,17 @@ export const navItems: NavItem[] = [
   },
 ]
 
+export const systemNavItems: NavItem[] = [
+  {
+    href: '/parametres',
+    label: 'Paramètres',
+    icon: Settings,
+    description: 'Configuration de la supervision, des alertes et des sites',
+  },
+]
+
 export function findNavItem(pathname: string) {
-  return navItems.find((item) =>
+  return [...navItems, ...systemNavItems].find((item) =>
     item.href === '/' ? pathname === '/' : pathname.startsWith(item.href),
   )
 }

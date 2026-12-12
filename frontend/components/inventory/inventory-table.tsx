@@ -2,11 +2,9 @@
 
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
-import { devices, type DeviceStatus, type DeviceType } from '@/lib/data'
+import { inventoryDevices, type DeviceStatus } from '@/lib/data'
 import { DeviceStatusBadge, UsageBar } from '@/components/status-badge'
-import { cn } from '@/lib/utils'
 
-const types: ('Tous' | DeviceType)[] = ['Tous', 'Routeur', 'Commutateur', 'Pare-feu', "Point d'accès", 'Serveur']
 const statuses: { value: 'tous' | DeviceStatus; label: string }[] = [
   { value: 'tous', label: 'Tous les états' },
   { value: 'en-ligne', label: 'En ligne' },
@@ -17,24 +15,22 @@ const statuses: { value: 'tous' | DeviceStatus; label: string }[] = [
 
 export function InventoryTable() {
   const [query, setQuery] = useState('')
-  const [type, setType] = useState<(typeof types)[number]>('Tous')
   const [status, setStatus] = useState<'tous' | DeviceStatus>('tous')
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return devices.filter(
+    return inventoryDevices.filter(
       (d) =>
-        (type === 'Tous' || d.type === type) &&
         (status === 'tous' || d.status === status) &&
         (!q || [d.hostname, d.ip, d.vendor, d.model, d.site].some((v) => v.toLowerCase().includes(q))),
     )
-  }, [query, type, status])
+  }, [query, status])
 
   return (
     <div className="rounded-lg border bg-card">
       <div className="flex flex-col gap-3 border-b p-3 lg:flex-row lg:items-center">
         <label className="relative flex-1">
-          <span className="sr-only">Filtrer les équipements</span>
+          <span className="sr-only">Filtrer les ordinateurs</span>
           <Search
             className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -46,23 +42,8 @@ export function InventoryTable() {
             className="h-9 w-full rounded-md border bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
-        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrer par type">
-          {types.map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setType(t)}
-              aria-pressed={type === t}
-              className={cn(
-                'h-8 rounded-md px-2.5 text-xs transition-colors',
-                type === t
-                  ? 'bg-primary/15 text-primary ring-1 ring-inset ring-primary/30'
-                  : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-              )}
-            >
-              {t}
-            </button>
-          ))}
+        <div className="flex h-9 items-center rounded-md border bg-background px-3 text-sm text-muted-foreground">
+          Type : Ordinateur
         </div>
         <label>
           <span className="sr-only">Filtrer par état</span>
@@ -131,7 +112,7 @@ export function InventoryTable() {
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={10} className="px-4 py-12 text-center text-sm text-muted-foreground">
-                  Aucun équipement ne correspond aux filtres.
+                  Aucun ordinateur ne correspond aux filtres.
                 </td>
               </tr>
             )}
@@ -140,7 +121,7 @@ export function InventoryTable() {
       </div>
       <div className="flex items-center justify-between border-t px-4 py-2.5 text-xs text-muted-foreground">
         <span>
-          {filtered.length} sur {devices.length} équipements
+          {filtered.length} sur {inventoryDevices.length} ordinateurs
         </span>
         <span className="font-mono">Dernière découverte : 14:30:12</span>
       </div>

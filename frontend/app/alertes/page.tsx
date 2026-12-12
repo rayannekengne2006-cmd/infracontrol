@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { PageHeader } from '@/components/page-header'
 import { AlertsList } from '@/components/alerts/alerts-list'
 
-export const metadata: Metadata = { title: 'Alertes — NetOps Console' }
+export const metadata: Metadata = { title: 'Alertes — Infracontrol' }
 
 export default function AlertsPage() {
   return (

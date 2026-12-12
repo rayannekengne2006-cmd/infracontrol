@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Activity, Menu, X, Settings, LifeBuoy } from 'lucide-react'
-import { navItems } from '@/lib/navigation'
+import { Activity, Menu, X, LifeBuoy } from 'lucide-react'
+import { navItems, systemNavItems, type NavItem } from '@/lib/navigation'
 import { alerts } from '@/lib/data'
 import { cn } from '@/lib/utils'
 
@@ -17,6 +17,43 @@ export function AppSidebar() {
   useEffect(() => {
     setOpen(false)
   }, [pathname])
+
+  function renderNavItem(item: NavItem) {
+    const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
+    const Icon = item.icon
+
+    return (
+      <li key={item.href}>
+        <Link
+          href={item.href}
+          aria-current={active ? 'page' : undefined}
+          className={cn(
+            'group relative flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors',
+            active
+              ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+              : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
+          )}
+        >
+          {active && (
+            <span
+              className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-sidebar-primary"
+              aria-hidden="true"
+            />
+          )}
+          <Icon
+            className={cn('size-4 shrink-0', active ? 'text-sidebar-primary' : 'text-muted-foreground')}
+            aria-hidden="true"
+          />
+          <span className="truncate">{item.label}</span>
+          {item.href === '/alertes' && openAlertCount > 0 && (
+            <span className="ml-auto rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-destructive">
+              {openAlertCount}
+            </span>
+          )}
+        </Link>
+      </li>
+    )
+  }
 
   return (
     <>
@@ -51,9 +88,8 @@ export function AppSidebar() {
             </span>
             <span className="flex flex-col leading-none">
               <span className="text-sm font-semibold tracking-tight text-sidebar-accent-foreground">
-                NetOps Console
+                Infracontrol
               </span>
-              <span className="mt-1 font-mono text-[10px] text-muted-foreground">v4.2.1 · prod</span>
             </span>
           </Link>
           <button
@@ -70,54 +106,13 @@ export function AppSidebar() {
           <p className="px-2 pb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
             Modules
           </p>
-          <ul className="flex flex-col gap-0.5">
-            {navItems.map((item) => {
-              const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
-              const Icon = item.icon
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'group relative flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors',
-                      active
-                        ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                        : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
-                    )}
-                  >
-                    {active && (
-                      <span
-                        className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-sidebar-primary"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <Icon
-                      className={cn('size-4 shrink-0', active ? 'text-sidebar-primary' : 'text-muted-foreground')}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">{item.label}</span>
-                    {item.href === '/alertes' && openAlertCount > 0 && (
-                      <span className="ml-auto rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-destructive">
-                        {openAlertCount}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+          <ul className="flex flex-col gap-0.5">{navItems.map(renderNavItem)}</ul>
 
           <p className="mt-6 px-2 pb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
             Système
           </p>
           <ul className="flex flex-col gap-0.5">
-            <li>
-              <span className="flex items-center gap-3 rounded-md px-2.5 py-2 text-sm text-sidebar-foreground/60">
-                <Settings className="size-4 text-muted-foreground" aria-hidden="true" />
-                Paramètres
-              </span>
-            </li>
+            {systemNavItems.map(renderNavItem)}
             <li>
               <span className="flex items-center gap-3 rounded-md px-2.5 py-2 text-sm text-sidebar-foreground/60">
                 <LifeBuoy className="size-4 text-muted-foreground" aria-hidden="true" />

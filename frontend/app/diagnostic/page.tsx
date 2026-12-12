@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { PageHeader } from '@/components/page-header'
 import { DiagnosticConsole } from '@/components/diagnostic/diagnostic-console'
 
-export const metadata: Metadata = { title: 'Outils de diagnostic — NetOps Console' }
+export const metadata: Metadata = { title: 'Outils de diagnostic — Infracontrol' }
 
 export default function DiagnosticPage() {
   return (

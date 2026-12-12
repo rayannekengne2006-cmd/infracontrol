@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Bell, ChevronRight, Search } from 'lucide-react'
 import { findNavItem } from '@/lib/navigation'
+import { ThemeToggle } from '@/components/theme-toggle'
 
 export function AppHeader() {
   const pathname = usePathname()
@@ -30,7 +31,7 @@ export function AppHeader() {
             className="h-9 w-72 rounded-md border bg-card pl-8 pr-12 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
-            ⌘K
+            Ctrl K
           </kbd>
         </label>
 
@@ -41,6 +42,8 @@ export function AppHeader() {
           </span>
           <span className="font-mono text-xs text-muted-foreground">Collecte active</span>
         </div>
+
+        <ThemeToggle />
 
         <Link
           href="/alertes"
