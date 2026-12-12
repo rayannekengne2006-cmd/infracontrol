@@ -379,9 +379,9 @@ PC clients ; ne l'expose pas à Internet. Chaque agent génère son propre token
 qui est stocké haché par le serveur et localement dans le profil utilisateur.
 Un administrateur peut révoquer un agent via `PUT /api/v1/agents/:id/revoke`.
 
-Sur une machine sans batterie, aucune mesure n'est envoyée. L'agent s'exécute au
-premier plan et doit rester lancé ; son installation comme service Windows reste
-à faire.
+Sur une machine sans batterie, l'agent s'enrôle tout de même et apparaît dans
+l'inventaire, mais aucune mesure n'est envoyée. L'agent s'exécute au premier plan
+et doit rester lancé ; son installation comme service Windows reste à faire.
 
 ---
 

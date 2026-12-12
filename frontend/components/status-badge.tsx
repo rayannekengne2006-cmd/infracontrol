@@ -6,6 +6,7 @@ const deviceStatusMap: Record<DeviceStatus, { label: string; className: string; 
   degrade: { label: 'Dégradé', className: 'text-warning bg-warning/10 ring-warning/20', dot: 'bg-warning' },
   'hors-ligne': { label: 'Hors ligne', className: 'text-destructive bg-destructive/10 ring-destructive/25', dot: 'bg-destructive' },
   maintenance: { label: 'Maintenance', className: 'text-primary bg-primary/10 ring-primary/20', dot: 'bg-primary' },
+  inconnu: { label: 'Inconnu', className: 'text-muted-foreground bg-muted ring-border', dot: 'bg-muted-foreground' },
 }
 
 export function DeviceStatusBadge({ status }: { status: DeviceStatus }) {

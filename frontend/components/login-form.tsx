@@ -1,29 +1,52 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
+import { loginAdmin, getStoredAdminToken } from '@/lib/admin-session'
 
 export function LoginForm() {
+  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
-  const [message, setMessage] = useState('')
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (getStoredAdminToken()) router.replace('/')
+  }, [router])
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setMessage('La connexion nécessite un service d’authentification et n’est pas encore active.')
+    setLoading(true)
+    setError('')
+    try {
+      await loginAdmin(username, password)
+      setPassword('')
+      router.replace('/')
+    } catch (loginError) {
+      setError(loginError instanceof Error ? loginError.message : 'Erreur de communication avec le serveur.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+    <form className="mt-8 space-y-5" onSubmit={submit}>
       <div className="space-y-2">
-        <label htmlFor="email" className="text-sm font-medium">
-          Adresse e-mail
+        <label htmlFor="username" className="text-sm font-medium">
+          Nom d’utilisateur administrateur
         </label>
         <input
-          id="email"
-          name="email"
-          type="email"
+          id="username"
+          name="username"
+          type="text"
           autoComplete="username"
-          placeholder="nom@entreprise.fr"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          placeholder="admin"
           required
           className="h-11 w-full rounded-md border bg-card px-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring"
         />
@@ -40,6 +63,8 @@ export function LoginForm() {
             name="password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
             required
             className="h-11 w-full rounded-md border bg-card px-3 pr-11 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring"
           />
@@ -53,19 +78,16 @@ export function LoginForm() {
           </button>
         </div>
       </div>
-      <label className="flex items-center gap-2 text-sm text-muted-foreground">
-        <input type="checkbox" name="remember" className="size-4 accent-primary" />
-        Se souvenir de moi
-      </label>
       <button
         type="submit"
-        className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        disabled={loading}
+        className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Se connecter
+        {loading ? 'Connexion…' : 'Se connecter'}
       </button>
-      {message && (
-        <p role="status" className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-foreground">
-          {message}
+      {error && (
+        <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
         </p>
       )}
     </form>

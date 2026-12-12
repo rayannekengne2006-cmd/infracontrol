@@ -23,14 +23,6 @@ func main() {
 	if err != nil {
 		log.Fatalf("Impossible de lire le nom de la machine : %v", err)
 	}
-	if _, err := battery.ReadPercent(); err != nil {
-		if errors.Is(err, battery.ErrUnavailable) {
-			log.Println("Aucune batterie détectée ; l'agent ne s'enrôle pas.")
-			return
-		}
-		log.Fatalf("Impossible de lire la batterie : %v", err)
-	}
-
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 

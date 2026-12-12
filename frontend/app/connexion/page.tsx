@@ -37,11 +37,11 @@ export default function LoginPage() {
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-primary">Espace sécurisé</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight">Connexion</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Saisissez vos identifiants pour accéder à votre espace.
+            Saisis les identifiants du compte administrateur pour accéder à Infracontrol.
           </p>
           <LoginForm />
           <p className="mt-8 text-center text-xs leading-5 text-muted-foreground">
-            Authentification de démonstration — aucun service de connexion n’est configuré.
+            La session reste active jusqu’à la fermeture de cet onglet ou l’expiration du token.
           </p>
         </div>
       </section>

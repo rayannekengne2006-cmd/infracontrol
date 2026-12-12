@@ -10,16 +10,6 @@ export default function InventoryPage() {
       <PageHeader
         title="Inventaire des ordinateurs"
         description="Ordinateurs gérés, leur système d’exploitation, leurs ressources et leur état."
-        actions={
-          <>
-            <Button variant="outline" size="sm">
-              <Download aria-hidden="true" /> Exporter CSV
-            </Button>
-            <Button size="sm">
-              <Plus aria-hidden="true" /> Ajouter
-            </Button>
-          </>
-        }
       />
       <InventoryTable />
     </div>

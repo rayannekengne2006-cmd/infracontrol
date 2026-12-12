@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Battery, RefreshCw } from 'lucide-react'
 import { Panel } from '@/components/page-header'
-import { AdminLoginForm } from '@/components/admin-login-form'
-import { apiURL, clearStoredAdminToken, getStoredAdminToken } from '@/lib/admin-session'
+import { clearStoredAdminToken, getApiURL, getStoredAdminToken } from '@/lib/admin-session'
 
 type BatteryMeasurement = {
   machine_id: number
@@ -36,7 +35,7 @@ export function BatteryOverview() {
     setLoading(true)
     setError('')
     try {
-      const response = await fetch(`${apiURL}/api/v1/metrics/battery`, {
+      const response = await fetch(`${getApiURL()}/api/v1/metrics/battery`, {
         headers: { Authorization: `Bearer ${authToken}` },
         cache: 'no-store',
       })
@@ -73,43 +72,26 @@ export function BatteryOverview() {
     return () => window.clearInterval(timer)
   }, [loadMeasurements, token])
 
-  function logout() {
-    clearStoredAdminToken()
-    setToken('')
-    setMeasurements([])
-    setError('')
-  }
-
   return (
     <Panel
       title="Niveau de batterie"
       description="Dernière mesure reçue par machine"
       action={
         token ? (
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => void loadMeasurements(token)}
-              disabled={loading}
-              className="inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:opacity-50"
-            >
-              <RefreshCw className={`size-3 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-              Actualiser
-            </button>
-            <button type="button" onClick={logout} className="text-xs text-muted-foreground hover:underline">
-              Déconnexion
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => void loadMeasurements(token)}
+            disabled={loading}
+            className="inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:opacity-50"
+          >
+            <RefreshCw className={`size-3 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            Actualiser
+          </button>
         ) : undefined
       }
     >
       {!token ? (
-        <AdminLoginForm
-          onAuthenticated={async (authToken) => {
-            setToken(authToken)
-            await loadMeasurements(authToken)
-          }}
-        />
+        <p className="p-4 text-sm text-muted-foreground">Connecte-toi pour consulter les mesures de batterie.</p>
       ) : loading && measurements.length === 0 ? (
         <p className="p-4 text-sm text-muted-foreground">Chargement des mesures…</p>
       ) : measurements.length === 0 ? (

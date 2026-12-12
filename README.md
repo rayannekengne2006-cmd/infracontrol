@@ -2,7 +2,7 @@
 
 Plateforme de supervision et d'administration centralisée d'un réseau informatique. Infracontrol vise à inventorier les machines, suivre leur disponibilité et leurs ressources, détecter les incidents, lancer des diagnostics et, après autorisation, effectuer certaines opérations d'administration à distance.
 
-> **État du dépôt au 13 novembre 2026 :** le dépôt contient actuellement une interface web Next.js fonctionnelle sur le plan visuel et interactif, alimentée par des données statiques de démonstration. Il ne contient pas encore de backend Go, de service TCP, d'agent installé sur les machines, de base de données ni de véritable moteur de supervision. Les éléments décrits comme « à implémenter » dans ce document constituent l'architecture cible et non des fonctionnalités déjà opérationnelles.
+> **État du dépôt au 12 décembre 2026 :** le frontend Next.js n'affiche plus de données métier de démonstration et attend le branchement de l'API. Le dossier `Database/` contient PostgreSQL, son schéma et des scripts SQL de démonstration. Aucun backend HTTP Go, service TCP, agent ni moteur de supervision n'est présent dans ce dépôt. Les éléments décrits comme « à implémenter » constituent l'architecture cible et non des fonctionnalités déjà opérationnelles.
 
 ## 1. État actuel du projet
 
@@ -12,14 +12,14 @@ Le dossier `frontend/` contient une application Next.js utilisant l'App Router, 
 
 | Module visible | Éléments déjà réalisés | Limite actuelle |
 |---|---|---|
-| Tableau de bord (`/`) | Cartes de synthèse, état des équipements, alertes récentes, charge CPU, graphique de trafic et état des sites | Valeurs issues de données de démonstration ; aucune collecte réelle |
-| Inventaire (`/inventaire`) | Tableau des équipements, recherche et filtres | Pas de découverte réseau ni de persistance |
-| Diagnostic (`/diagnostic`) | Interface de console proposant Ping, Traceroute, DNS et scan de ports TCP | Simulation côté navigateur ; aucune commande n'est exécutée sur le réseau |
-| Gestion des réseaux (`/reseaux`) | Vue des VLAN, sous-réseaux, passerelles, DHCP et utilisation IP | Données statiques ; aucune configuration d'équipement |
-| Alertes (`/alertes`) | Liste, filtres et acquittement des alertes dans l'état local de l'interface | Pas de moteur de détection ni de stockage durable |
-| Audit (`/audit`) | Journal consultable et filtrable | Événements fictifs ; aucune traçabilité backend réelle |
+| Tableau de bord (`/`) | Emplacements pour les indicateurs, le trafic, les alertes et les sites | En attente de l'API ; aucune collecte réelle |
+| Inventaire (`/inventaire`) | Tableau des ordinateurs, recherche et filtres | En attente de l'API ; pas de découverte réseau ni de persistance frontend |
+| Diagnostic (`/diagnostic`) | Page prévue pour Ping, Traceroute, DNS et scan de ports TCP | En attente du service ; aucune commande n'est exécutée depuis le frontend |
+| Gestion des réseaux (`/reseaux`) | Emplacements pour les VLAN, sous-réseaux, passerelles, DHCP et utilisation IP | En attente de l'API ; aucune configuration d'équipement |
+| Alertes (`/alertes`) | Vue prévue pour les alertes | En attente de l'API ; pas de moteur de détection connecté |
+| Audit (`/audit`) | Vue prévue pour le journal | En attente de l'API ; aucune traçabilité backend connectée |
 
-Les données et types d'exemple sont centralisés dans `frontend/lib/data.ts`. Les composants d'interface sont dans `frontend/components/` et les pages dans `frontend/app/`.
+Les types d'interface sont centralisés dans `frontend/lib/data.ts`, sans données métier d'exemple. Les composants sont dans `frontend/components/` et les pages dans `frontend/app/`.
 
 ### 1.2 Technologies réellement présentes
 
@@ -30,7 +30,7 @@ Les données et types d'exemple sont centralisés dans `frontend/lib/data.ts`. L
 - Lucide React pour les icônes
 - npm comme gestionnaire de paquets du frontend
 
-Aucun code Go, fichier de configuration de base de données, serveur API, agent ou protocole applicatif TCP n'est présent dans l'archive examinée.
+Le dépôt contient le schéma et la configuration PostgreSQL dans `Database/`, mais aucun serveur API, code Go, agent ou protocole applicatif TCP.
 
 ## 2. Objectifs fonctionnels
 
@@ -271,8 +271,8 @@ Pour éviter de développer plusieurs services indépendamment sans contrat comm
 
 1. **Stabiliser les contrats :** définir les modèles `Device`, `Metric`, `Alert`, les formats JSON de l'API et les messages TCP.
 2. **Créer le backend Go minimal :** configuration, serveur HTTP, health check, connexion PostgreSQL et migrations.
-3. **Connecter le frontend :** créer `frontend/lib/api.ts`, remplacer progressivement les données statiques de `lib/data.ts` par des appels API et gérer les états de chargement/erreur.
-4. **Étendre l'agent Go :** ajouter le heartbeat et les collecteurs CPU/RAM/uptime après la première collecte de batterie Windows.
+3. **Connecter le frontend :** alimenter les vues avec les API réelles, remplacer progressivement les données statiques ou états d'attente, et gérer les états de chargement/erreur.
+4. **Étendre l'agent Go :** compléter son enrôlement TCP/TLS avec un heartbeat, puis ajouter les collecteurs CPU/RAM/uptime après la première collecte de batterie Windows.
 5. **Mettre en place l'inventaire et la disponibilité :** enregistrement des PC, heartbeat et tests de joignabilité.
 6. **Ajouter les métriques et alertes :** stockage, seuils configurables et acquittement persistant.
 7. **Brancher les diagnostics :** commencer par Ping et vérification de ports TCP, puis ajouter DNS et traceroute.

@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
-import { auditEntries, type AuditAction } from '@/lib/data'
+import type { AuditAction, AuditEntry } from '@/lib/data'
+import { BackendEmptyState } from '@/components/backend-empty-state'
 import { cn } from '@/lib/utils'
 
 const actionLabels: Record<AuditAction, string> = {
@@ -21,20 +22,28 @@ const actionTone: Record<AuditAction, string> = {
   systeme: 'text-muted-foreground bg-muted',
 }
 
-export function AuditLog() {
+export function AuditLog({ entries }: { entries: AuditEntry[] }) {
   const [query, setQuery] = useState('')
   const [action, setAction] = useState<'toutes' | AuditAction>('toutes')
   const [onlyFailures, setOnlyFailures] = useState(false)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return auditEntries.filter(
+    return entries.filter(
       (e) =>
         (action === 'toutes' || e.action === action) &&
         (!onlyFailures || e.result === 'echec') &&
         (!q || [e.user, e.target, e.detail, e.ip].some((v) => v.toLowerCase().includes(q))),
     )
-  }, [query, action, onlyFailures])
+  }, [entries, query, action, onlyFailures])
+
+  if (entries.length === 0) {
+    return (
+      <div className="rounded-lg border bg-card">
+        <BackendEmptyState />
+      </div>
+    )
+  }
 
   return (
     <div className="rounded-lg border bg-card">
@@ -124,7 +133,7 @@ export function AuditLog() {
         </table>
       </div>
       <div className="border-t px-4 py-2.5 text-xs text-muted-foreground">
-        {filtered.length} entrée(s) affichée(s) sur {auditEntries.length}
+        {filtered.length} entrée(s) affichée(s) sur {entries.length}
       </div>
     </div>
   )
