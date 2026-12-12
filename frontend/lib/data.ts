@@ -1,5 +1,5 @@
 export type DeviceStatus = 'en-ligne' | 'degrade' | 'hors-ligne' | 'maintenance'
-export type DeviceType = 'Routeur' | 'Commutateur' | 'Pare-feu' | "Point d'accès" | 'Serveur'
+export type DeviceType = 'Routeur' | 'Commutateur' | 'Pare-feu' | "Point d'accès" | 'Serveur' | 'Ordinateur'
 
 export type Device = {
   id: string
@@ -29,6 +29,14 @@ export const devices: Device[] = [
   { id: 'DEV-010', hostname: 'srv-radius-01', type: 'Serveur', vendor: 'Dell', model: 'PowerEdge R650', ip: '10.0.3.20', site: 'Paris DC1', firmware: 'Ubuntu 22.04', status: 'en-ligne', cpu: 12, memory: 44, uptime: '64j 21h' },
   { id: 'DEV-011', hostname: 'core-rtr-lyo-01', type: 'Routeur', vendor: 'Juniper', model: 'MX204', ip: '10.10.0.1', site: 'Lyon DC2', firmware: 'Junos 23.4R1', status: 'en-ligne', cpu: 38, memory: 57, uptime: '120j 10h' },
   { id: 'DEV-012', hostname: 'acc-sw-mar-c1', type: 'Commutateur', vendor: 'Cisco', model: 'Catalyst 9300', ip: '10.30.1.10', site: 'Marseille Agence', firmware: 'IOS-XE 17.12.1', status: 'en-ligne', cpu: 15, memory: 29, uptime: '210j 03h' },
+]
+
+export const inventoryDevices: Device[] = [
+  { id: 'PC-001', hostname: 'poste-par-001', type: 'Ordinateur', vendor: 'Lenovo', model: 'ThinkPad T14', ip: '10.0.20.41', site: 'Paris DC1', firmware: 'Windows 11 Pro', status: 'en-ligne', cpu: 24, memory: 58, uptime: '5j 08h' },
+  { id: 'PC-002', hostname: 'poste-par-002', type: 'Ordinateur', vendor: 'Dell', model: 'Latitude 5440', ip: '10.0.20.42', site: 'Paris DC1', firmware: 'Windows 11 Pro', status: 'en-ligne', cpu: 18, memory: 47, uptime: '2j 03h' },
+  { id: 'PC-003', hostname: 'poste-lyo-001', type: 'Ordinateur', vendor: 'HP', model: 'EliteBook 840', ip: '10.10.20.31', site: 'Lyon DC2', firmware: 'Windows 11 Pro', status: 'degrade', cpu: 76, memory: 83, uptime: '12j 11h' },
+  { id: 'PC-004', hostname: 'poste-lil-001', type: 'Ordinateur', vendor: 'Apple', model: 'MacBook Pro 14', ip: '10.20.20.18', site: 'Lille Bureau', firmware: 'macOS 15.1', status: 'maintenance', cpu: 6, memory: 32, uptime: '0j 01h' },
+  { id: 'PC-005', hostname: 'poste-mar-001', type: 'Ordinateur', vendor: 'Dell', model: 'OptiPlex 7010', ip: '10.30.20.15', site: 'Marseille Agence', firmware: 'Ubuntu 24.04 LTS', status: 'hors-ligne', cpu: 0, memory: 0, uptime: '—' },
 ]
 
 export type Severity = 'critique' | 'majeure' | 'mineure' | 'info'
@@ -94,7 +102,7 @@ export const auditEntries: AuditEntry[] = [
   { id: 'AUD-90411', timestamp: '2026-11-03 14:18:51', user: 's.dubois', action: 'config', target: 'dist-sw-par-a1', detail: 'interface Eth12 — shutdown', ip: '10.0.50.22', result: 'succes' },
   { id: 'AUD-90410', timestamp: '2026-11-03 13:57:30', user: 'inconnu', action: 'connexion', target: 'core-rtr-par-01', detail: 'Échec d’authentification SSH (3 tentatives)', ip: '185.220.101.7', result: 'echec' },
   { id: 'AUD-90409', timestamp: '2026-11-03 13:40:02', user: 'l.bernard', action: 'creation', target: 'VLAN 80', detail: 'Création VLAN STOCKAGE-SAN 10.0.10.0/24', ip: '10.0.50.31', result: 'succes' },
-  { id: 'AUD-90408', timestamp: '2026-11-03 12:11:44', user: 'a.martin', action: 'connexion', target: 'Console NetOps', detail: 'Connexion SSO réussie (MFA)', ip: '10.0.50.14', result: 'succes' },
+  { id: 'AUD-90408', timestamp: '2026-11-03 12:11:44', user: 'a.martin', action: 'connexion', target: 'Console Infracontrol', detail: 'Connexion SSO réussie (MFA)', ip: '10.0.50.14', result: 'succes' },
   { id: 'AUD-90407', timestamp: '2026-11-03 11:05:19', user: 'system', action: 'systeme', target: 'Planificateur', detail: 'Sauvegarde de 142 configurations', ip: '127.0.0.1', result: 'succes' },
   { id: 'AUD-90406', timestamp: '2026-11-03 10:48:37', user: 's.dubois', action: 'suppression', target: 'ACL OLD-GUEST', detail: 'Suppression liste d’accès obsolète sur fw-edge-par-01', ip: '10.0.50.22', result: 'succes' },
   { id: 'AUD-90405', timestamp: '2026-11-03 09:22:10', user: 'l.bernard', action: 'config', target: 'core-rtr-lyo-01', detail: 'Ajout voisin BGP 203.0.113.9 AS65010', ip: '10.0.50.31', result: 'echec' },

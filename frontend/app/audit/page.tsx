@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/page-header'
 import { AuditLog } from '@/components/audit/audit-log'
 import { Button } from '@/components/ui/button'
 
-export const metadata: Metadata = { title: "Journal d'Audit — NetOps Console" }
+export const metadata: Metadata = { title: "Journal d'Audit — Infracontrol" }
 
 export default function AuditPage() {
   return (

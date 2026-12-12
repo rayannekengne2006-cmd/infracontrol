@@ -5,7 +5,7 @@ import { UsageBar } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { vlans } from '@/lib/data'
 
-export const metadata: Metadata = { title: 'Gestion des réseaux — NetOps Console' }
+export const metadata: Metadata = { title: 'Gestion des réseaux — Infracontrol' }
 
 export default function NetworksPage() {
   const totalUsed = vlans.reduce((s, v) => s + v.used, 0)

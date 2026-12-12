@@ -1,5 +1,6 @@
 'use client'
 
+<<<<<<< HEAD
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react'
 import { AdminLoginForm } from '@/components/admin-login-form'
@@ -30,11 +31,26 @@ function formatCreatedAt(value: string) {
     timeStyle: 'short',
   }).format(new Date(value))
 }
+=======
+import { useMemo, useState } from 'react'
+import { Search } from 'lucide-react'
+import { inventoryDevices, type DeviceStatus } from '@/lib/data'
+import { DeviceStatusBadge, UsageBar } from '@/components/status-badge'
+
+const statuses: { value: 'tous' | DeviceStatus; label: string }[] = [
+  { value: 'tous', label: 'Tous les états' },
+  { value: 'en-ligne', label: 'En ligne' },
+  { value: 'degrade', label: 'Dégradé' },
+  { value: 'hors-ligne', label: 'Hors ligne' },
+  { value: 'maintenance', label: 'Maintenance' },
+]
+>>>>>>> 1e51af508360d9e283b83ea1cf22957c7779080b
 
 export function InventoryTable() {
   const [token, setToken] = useState('')
   const [machines, setMachines] = useState<Machine[]>([])
   const [query, setQuery] = useState('')
+<<<<<<< HEAD
   const [offset, setOffset] = useState(0)
   const [hasMore, setHasMore] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
@@ -104,12 +120,28 @@ export function InventoryTable() {
       </div>
     )
   }
+=======
+  const [status, setStatus] = useState<'tous' | DeviceStatus>('tous')
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return inventoryDevices.filter(
+      (d) =>
+        (status === 'tous' || d.status === status) &&
+        (!q || [d.hostname, d.ip, d.vendor, d.model, d.site].some((v) => v.toLowerCase().includes(q))),
+    )
+  }, [query, status])
+>>>>>>> 1e51af508360d9e283b83ea1cf22957c7779080b
 
   return (
     <div className="rounded-lg border bg-card">
       <div className="flex flex-col gap-3 border-b p-3 sm:flex-row sm:items-center">
         <label className="relative flex-1">
+<<<<<<< HEAD
           <span className="sr-only">Rechercher une machine</span>
+=======
+          <span className="sr-only">Filtrer les ordinateurs</span>
+>>>>>>> 1e51af508360d9e283b83ea1cf22957c7779080b
           <Search
             className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -124,6 +156,7 @@ export function InventoryTable() {
             className="h-9 w-full rounded-md border bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
+<<<<<<< HEAD
         <button
           type="button"
           onClick={() => setRefreshKey((value) => value + 1)}
@@ -136,6 +169,25 @@ export function InventoryTable() {
         <button type="button" onClick={logout} className="h-9 px-2 text-sm text-muted-foreground hover:underline">
           Déconnexion
         </button>
+=======
+        <div className="flex h-9 items-center rounded-md border bg-background px-3 text-sm text-muted-foreground">
+          Type : Ordinateur
+        </div>
+        <label>
+          <span className="sr-only">Filtrer par état</span>
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value as typeof status)}
+            className="h-9 rounded-md border bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {statuses.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+>>>>>>> 1e51af508360d9e283b83ea1cf22957c7779080b
       </div>
 
       {error && <p role="alert" className="border-b px-4 py-3 text-sm text-destructive">{error}</p>}
@@ -170,6 +222,7 @@ export function InventoryTable() {
             ))}
             {!loading && machines.length === 0 && (
               <tr>
+<<<<<<< HEAD
                 <td colSpan={7} className="px-4 py-12 text-center text-sm text-muted-foreground">
                   {query.trim()
                     ? 'Aucune machine ne correspond à cette recherche.'
@@ -181,6 +234,10 @@ export function InventoryTable() {
               <tr>
                 <td colSpan={7} className="px-4 py-12 text-center text-sm text-muted-foreground">
                   Chargement de l’inventaire…
+=======
+                <td colSpan={10} className="px-4 py-12 text-center text-sm text-muted-foreground">
+                  Aucun ordinateur ne correspond aux filtres.
+>>>>>>> 1e51af508360d9e283b83ea1cf22957c7779080b
                 </td>
               </tr>
             )}
@@ -190,9 +247,13 @@ export function InventoryTable() {
 
       <div className="flex items-center justify-between border-t px-4 py-2.5 text-xs text-muted-foreground">
         <span>
+<<<<<<< HEAD
           {machines.length > 0
             ? `Machines ${offset + 1}–${offset + machines.length}${hasMore ? ' (suite disponible)' : ''}`
             : 'Aucune machine affichée'}
+=======
+          {filtered.length} sur {inventoryDevices.length} ordinateurs
+>>>>>>> 1e51af508360d9e283b83ea1cf22957c7779080b
         </span>
         <div className="flex items-center gap-2">
           <button
