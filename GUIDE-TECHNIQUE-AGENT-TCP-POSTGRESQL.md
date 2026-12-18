@@ -1,6 +1,7 @@
-# Guide technique — Agent Windows, TCP/TLS et PostgreSQL
+# Guide technique — Agent multiplateforme, TCP/TLS et PostgreSQL
 
-Ce guide décrit le trajet d'une machine supervisée depuis l'agent Windows
+Ce guide décrit le trajet d'une machine supervisée depuis l'agent Windows,
+macOS ou Ubuntu/Linux
 jusqu'à la base PostgreSQL, puis la consultation des données par le frontend.
 L'agent ne se connecte jamais directement à PostgreSQL : seul le backend possède
 les identifiants de base de données.
@@ -9,7 +10,7 @@ les identifiants de base de données.
 
 ```text
 ┌──────────────────────┐       TCP + TLS 1.2+        ┌────────────────────────┐
-│ PC Windows supervisé │ ──────────────────────────> │ Backend Infracontrol   │
+│ PC Windows/macOS/Linux│ ──────────────────────────> │ Backend Infracontrol   │
 │                      │       port 9090             │ Listener agenttcp      │
 │ agent.exe            │                             │                        │
 │ - identité/token     │                             │ handlers PostgreSQL    │
@@ -34,7 +35,7 @@ Il y a deux connexions distinctes :
 
 | Liaison | Port par défaut | Utilisateur | Usage |
 |---|---:|---|---|
-| Agent → backend | TCP/TLS `9090` | Agent Windows | Enrôlement et envoi de batterie |
+| Agent → backend | TCP/TLS `9090` | Agent Windows/macOS/Linux | Enrôlement et envoi de batterie |
 | Frontend → backend | HTTP `8080` en développement | Administrateur avec JWT | Lecture de l'inventaire et des mesures |
 | Backend → PostgreSQL | `5432` par défaut | Backend uniquement | Persistance des données |
 
@@ -77,8 +78,11 @@ Au premier lancement, l'agent :
 
 1. génère un UUID pour `agent_id`;
 2. génère un token aléatoire distinct pour cette installation;
-3. conserve ces valeurs dans le profil de l'utilisateur Windows, sous
-   `%LOCALAPPDATA%\Infracontrol\agent.json` (via `os.UserCacheDir`).
+3. conserve ces valeurs dans le répertoire cache de l'utilisateur (via
+   `os.UserCacheDir`) :
+   - Windows : `%LOCALAPPDATA%\Infracontrol\agent.json`;
+   - macOS : `~/Library/Caches/Infracontrol/agent.json`;
+   - Linux : `~/.cache/Infracontrol/agent.json`.
 
 Aux lancements suivants, il relit et réutilise la même identité. Le fichier
 contient le token en clair : protège-le et ne le partage pas. Ne copie pas
@@ -155,9 +159,12 @@ différent ou si l'agent existant a été révoqué.
 
 ### 4.4 Envoi de la batterie
 
-Après l'enrôlement, l'agent lit le niveau de batterie Windows avec
-`GetSystemPowerStatus`. Il envoie une mesure immédiatement, puis répète la
-collecte toutes les 60 secondes :
+Après l'enrôlement, l'agent lit le niveau de batterie avec l'interface native
+du système : Windows utilise `GetSystemPowerStatus`, macOS exécute
+`pmset -g batt`, et Linux lit la capacité dans
+`/sys/class/power_supply/*/capacity`, avec `energy_now`/`energy_full` ou
+`charge_now`/`charge_full` en solution de repli. Il envoie une mesure
+immédiatement, puis répète la collecte toutes les 60 secondes :
 
 ```json
 {
@@ -323,13 +330,39 @@ d'attendre une mesure batterie.
 
 ## 8. Compilation et déploiement sur un autre PC
 
-Le binaire Windows contient l'adresse du serveur; cette adresse n'est pas
-découverte automatiquement. Depuis PowerShell, dans `backend` :
+Chaque binaire doit être compilé pour le système d'exploitation et l'architecture
+cibles. L'adresse du serveur est intégrée au binaire et n'est pas découverte
+automatiquement. Depuis `backend`, compiler par exemple :
+
+```sh
+# macOS Apple Silicon ou Intel (remplacer arm64 par amd64 pour Intel)
+GOOS=darwin GOARCH=arm64 go build -ldflags "-X main.serverAddress=<IP-ou-nom-DNS-du-backend>:9090" -o infracontrol-agent ./cmd/agent
+
+# Ubuntu/Linux x64
+GOOS=linux GOARCH=amd64 go build -ldflags "-X main.serverAddress=<IP-ou-nom-DNS-du-backend>:9090" -o infracontrol-agent ./cmd/agent
+```
+
+Depuis PowerShell sous Windows, définir les variables d'environnement avant la
+compilation croisée :
 
 ```powershell
-Set-Location D:\GITHUB\infracontrol\backend
-go build -ldflags "-X main.serverAddress=<IP-ou-nom-DNS-du-backend>:9090" `
-  -o infracontrol-agent.exe .\cmd\agent
+# macOS Apple Silicon
+$env:GOOS = "darwin"; $env:GOARCH = "arm64"
+go build -ldflags "-X main.serverAddress=<IP-ou-nom-DNS-du-backend>:9090" -o infracontrol-agent .\cmd\agent
+
+# Ubuntu/Linux x64
+$env:GOOS = "linux"; $env:GOARCH = "amd64"
+go build -ldflags "-X main.serverAddress=<IP-ou-nom-DNS-du-backend>:9090" -o infracontrol-agent .\cmd\agent
+
+Remove-Item Env:GOOS, Env:GOARCH
+```
+
+Pour produire l'agent Windows x64 nativement depuis PowerShell :
+
+```powershell
+$env:GOOS = "windows"; $env:GOARCH = "amd64"
+go build -ldflags "-X main.serverAddress=<IP-ou-nom-DNS-du-backend>:9090" -o infracontrol-agent.exe .\cmd\agent
+Remove-Item Env:GOOS, Env:GOARCH
 ```
 
 Utiliser une adresse qui :
@@ -339,10 +372,12 @@ Utiliser une adresse qui :
 3. correspond au certificat CA embarqué dans `cmd\agent\server-ca.pem`.
 
 Sur le backend, autoriser les connexions entrantes TCP sur 9090 uniquement
-depuis les réseaux clients de confiance. Sur chaque PC client, lancer le binaire
-avec l'utilisateur Windows concerné et laisser le processus tourner. Le programme
-s'exécute au premier plan; l'installation comme service Windows n'est pas
-implémentée.
+depuis les réseaux clients de confiance. Sur le PC client, lancer le binaire
+correspondant au système (`infracontrol-agent.exe` sur Windows,
+`./infracontrol-agent` sur macOS/Linux) avec le compte utilisateur concerné et
+laisser le processus tourner. Sur Ubuntu, ajouter `chmod +x infracontrol-agent`
+si nécessaire. Le programme s'exécute au premier plan; son installation comme
+service système n'est pas implémentée.
 
 Ne pas exposer le port TCP 9090 sur Internet : l'enrôlement automatique n'exige
 pas de validation humaine dans la version actuelle. Pour un autre réseau, utiliser
@@ -351,7 +386,7 @@ recompiler l'agent si le SAN ou l'adresse du backend change.
 
 ## 9. Configuration observée pour ce dépôt
 
-Au 12 décembre 2026, la configuration vérifiée était :
+Au 12 décembre 2026, la configuration réseau Windows vérifiée était :
 
 - PC backend sur le Wi-Fi/partage du téléphone : `10.144.13.25/24`;
 - listener TCP/TLS en écoute sur `:9090`;
@@ -372,6 +407,9 @@ la version mise à jour.
 ## 10. Fichiers source principaux
 
 - Agent et boucle d'envoi : `backend\cmd\agent\main.go`
+- Collecte Windows : `backend\internal\battery\battery_windows.go`
+- Collecte macOS (`pmset`) : `backend\internal\battery\battery_darwin.go`
+- Collecte Linux (sysfs) : `backend\internal\battery\battery_linux.go`
 - Adresse et CA embarqués : `backend\cmd\agent\embedded.go`,
   `backend\cmd\agent\server-ca.pem`
 - Identité persistante : `backend\internal\agentstate\state.go`

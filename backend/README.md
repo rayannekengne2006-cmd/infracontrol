@@ -337,7 +337,7 @@ et actualise ces mesures chaque minute. En développement, il utilise
 `http://localhost:8080` comme API ; la variable `NEXT_PUBLIC_API_URL` permet de
 configurer une autre adresse.
 
-### Agent Windows (batterie uniquement, sans configuration sur le PC client)
+### Agent Windows, macOS et Ubuntu/Linux (batterie uniquement)
 
 Appliquer d'abord la migration d'identifiants depuis la racine du dépôt :
 
@@ -353,24 +353,68 @@ AGENT_TLS_CERT_FILE=C:\certs\infracontrol-server.crt
 AGENT_TLS_KEY_FILE=C:\certs\infracontrol-server.key
 ```
 
-Avant de distribuer l'agent, compiler une fois l'exécutable en intégrant l'adresse
-du serveur. Exemple depuis le dossier `backend` :
+Avant de distribuer l'agent, compiler un binaire pour le système cible en intégrant
+l'adresse du serveur. Depuis le dossier `backend`, exemples :
+
+```sh
+# macOS Apple Silicon; remplacer arm64 par amd64 sur Mac Intel
+GOOS=darwin GOARCH=arm64 go build -ldflags "-X main.serverAddress=infracontrol.example.com:9090" -o infracontrol-agent ./cmd/agent
+
+# Ubuntu/Linux x64
+GOOS=linux GOARCH=amd64 go build -ldflags "-X main.serverAddress=infracontrol.example.com:9090" -o infracontrol-agent ./cmd/agent
+```
+
+Depuis PowerShell sous Windows, les mêmes cibles se compilent ainsi :
 
 ```powershell
-go build -ldflags "-X main.serverAddress=infracontrol.example.com:9090" -o infracontrol-agent.exe ./cmd/agent
+# Windows x64 natif
+$env:GOOS = "windows"; $env:GOARCH = "amd64"
+go build -ldflags "-X main.serverAddress=infracontrol.example.com:9090" -o infracontrol-agent.exe .\cmd\agent
+
+# macOS Apple Silicon
+$env:GOOS = "darwin"; $env:GOARCH = "arm64"
+go build -ldflags "-X main.serverAddress=infracontrol.example.com:9090" -o infracontrol-agent .\cmd\agent
+
+# Ubuntu/Linux x64
+$env:GOOS = "linux"; $env:GOARCH = "amd64"
+go build -ldflags "-X main.serverAddress=infracontrol.example.com:9090" -o infracontrol-agent .\cmd\agent
+
+Remove-Item Env:GOOS, Env:GOARCH
 ```
 
 Si le serveur utilise une autorité de certification privée, placer son certificat
 CA dans `cmd/agent/server-ca.pem` avant la compilation. Avec un certificat public
 reconnu par le système, aucun certificat CA supplémentaire n'est requis.
 
-Sur le réseau client, il suffit ensuite de lancer `infracontrol-agent.exe` :
-l'agent crée une identité et un token localement au premier démarrage, s'enrôle
+Sur le réseau client, lancer le binaire correspondant au système :
+
+```sh
+# macOS ou Ubuntu/Linux
+./infracontrol-agent
+
+# Sur Ubuntu, si le fichier n'est pas marqué exécutable
+chmod +x ./infracontrol-agent
+./infracontrol-agent
+```
+
+```powershell
+# Windows
+.\infracontrol-agent.exe
+```
+
+L'agent crée une identité et un token localement au premier démarrage, s'enrôle
 automatiquement et réutilise cette identité aux démarrages suivants. Il crée
-l'entrée machine à partir du nom d'hôte Windows, puis transmet uniquement le
-pourcentage de batterie toutes les 60 secondes. Les mesures sont enregistrées
-dans `metrics` avec le type `battery` et l'unité `%`. L'identité est conservée
-dans `%LOCALAPPDATA%\Infracontrol\agent.json` ; ne supprime pas ce fichier, sinon
+l'entrée machine à partir du nom d'hôte du système, puis transmet uniquement le
+pourcentage de batterie toutes les 60 secondes. Windows utilise l'API
+`GetSystemPowerStatus`, macOS lit `pmset -g batt` et Linux lit
+`/sys/class/power_supply/*/capacity`, avec `energy_now`/`energy_full` ou
+`charge_now`/`charge_full` en solution de repli. Les mesures sont enregistrées dans
+`metrics` avec le type `battery` et l'unité `%`.
+
+L'identité locale est conservée sous le répertoire cache de l'utilisateur :
+`%LOCALAPPDATA%\Infracontrol\agent.json` sur Windows,
+`~/Library/Caches/Infracontrol/agent.json` sur macOS et
+`~/.cache/Infracontrol/agent.json` sur Linux. Ne supprime pas ce fichier, sinon
 l'agent sera enrôlé comme une nouvelle machine.
 
 **Sécurité réseau :** l'enrôlement automatique approuve tout agent pouvant joindre
@@ -381,7 +425,8 @@ Un administrateur peut révoquer un agent via `PUT /api/v1/agents/:id/revoke`.
 
 Sur une machine sans batterie, l'agent s'enrôle tout de même et apparaît dans
 l'inventaire, mais aucune mesure n'est envoyée. L'agent s'exécute au premier plan
-et doit rester lancé ; son installation comme service Windows reste à faire.
+et doit rester lancé ; son installation comme service macOS/Linux/Windows reste
+à faire.
 
 ---
 
@@ -403,7 +448,7 @@ et doit rester lancé ; son installation comme service Windows reste à faire.
 - [x] Middleware de protection des routes.
 - [x] Gestion des machines (CRUD).
 - [x] Enrôlement automatique et révocation des agents.
-- [x] Listener TCP/TLS et collecte du niveau de batterie Windows.
+- [x] Listener TCP/TLS et collecte batterie pour Windows, macOS et Linux.
 
 ### Fonctionnalités à développer
 
